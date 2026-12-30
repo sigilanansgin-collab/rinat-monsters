@@ -1,0 +1,23 @@
+name: build
+on: [push, workflow_dispatch]
+jobs:
+  jar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+      - run: |
+          curl -fL -o mdk.zip https://maven.minecraftforge.net/net/minecraftforge/forge/1.12.2-14.23.5.2859/forge-1.12.2-14.23.5.2859-mdk.zip
+          unzip -q mdk.zip -d mdk
+          rm -rf mdk/src
+          unzip -q rinat_monsters_src.zip 'src/*' -d mdk
+          cd mdk
+          chmod +x gradlew
+          ./gradlew build
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rinat-monsters
+          path: mdk/build/libs/*.jar
